@@ -481,7 +481,6 @@ show();save();
 addEventListener('scroll',()=>$('#bar').style.transform=`scaleX(${scrollY/(document.documentElement.scrollHeight-innerHeight||1)})`,{passive:true});
 if(window.gsap&&window.ScrollTrigger&&!matchMedia('(prefers-reduced-motion:reduce)').matches){
  gsap.registerPlugin(ScrollTrigger);
- gsap.from('header',{y:-30,opacity:0,delay:1.2});
  gsap.utils.toArray('main section:not(.hero):not(#about):not(#contact)').forEach(s=>gsap.from(s.children,{y:35,opacity:0,stagger:.12,duration:.9,scrollTrigger:{trigger:s,start:'top 82%',once:true}}));
 }
 
