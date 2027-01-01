@@ -1,5 +1,7 @@
-WhatsApp link preview setup
-1. index.html mein har jagah "YOUR-DOMAIN.example" ko apne asli domain se replace karein.
-2. index.html aur share.jpg dono ko hosting ke root folder mein upload karein.
-3. Check: https://aapka-domain/share.jpg browser mein khulna chahiye.
-4. WhatsApp purana preview yaad rakhta hai, to test ke liye link ke aakhir mein ?v=2 lagayein.
+LUXURY WATCHES - setup (Vercel)
+1. Upload this whole folder to Vercel (GitHub import or "vercel" command). Framework: Other.
+2. In the Vercel project: Storage / Marketplace -> add Upstash Redis and connect it.
+3. Settings -> Environment Variables: add ADMIN_PASSWORD (long and unique).
+4. Redeploy.
+Orders panel: yourdomain/admin.html
+Product prices for orders are in api/orders.js. Change them there AND on the website.
