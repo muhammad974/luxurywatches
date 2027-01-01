@@ -29,6 +29,15 @@ module.exports = async (req, res) => {
     if (!URL_ || !TOKEN) return send(500, { error:'Database is not connected' });
     const b = req.body || {};
     if (req.method === 'POST') {
+      if (b.action === 'track') {
+        if (!await limit(req, 'track', 20)) return send(429, { error:'Too many attempts. Wait 10 minutes.' });
+        const raw = await db('HGET', 'lw:orders', clean(b.id, 20).toUpperCase());
+        const o = raw && JSON.parse(raw);
+        const tail = v => String(v || '').replace(/\D/g, '').slice(-8);
+        if (!o || tail(b.phone).length < 8 || tail(o.phone) !== tail(b.phone)) return send(404, { error:'No order found with these details.' });
+        const { id, date, status, items, subtotal, tracking } = o;
+        return send(200, { id, date, status, items, subtotal, tracking });
+      }
       if (!await limit(req, 'order', 5)) return send(429, { error:'Too many orders. Please try again later.' });
       const c = {};
       for (const k of ['name','phone','email','address','city','postal','country','notes']) c[k] = clean(b[k], k==='address'||k==='notes' ? 400 : 100);

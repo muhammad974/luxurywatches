@@ -715,10 +715,51 @@ form.onsubmit=async e=>{e.preventDefault();const out=$('#sent'),btn=form.querySe
  btn.disabled=true;out.textContent='Placing your order…';
  try{const r=await fetch('/api/orders',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...Object.fromEntries(new FormData(form)),items:bag.map(x=>({id:x.id,q:x.q}))})});
   const j=await r.json();if(!r.ok)throw new Error(j.error);
-  bag.length=0;save();form.reset();out.textContent='Order placed! Your order number is '+j.id+'. Pay cash on delivery.';
+  const lines=bag.map(x=>({name:byId(x.id).name,price:byId(x.id).price,q:x.q})),who=form.elements.name.value.trim();
+  bag.length=0;save();form.reset();thankYou(j.id,who,lines);out.textContent='Order placed! Your order number is '+j.id+'. Pay cash on delivery.';
  }catch(err){out.textContent='Order was not placed. '+(err instanceof SyntaxError||err instanceof TypeError?'Please try again or call +60 18-205 3742.':err.message)}
  btn.disabled=false};
 window.buy=(id,q=1)=>{flyFrom=null;add(id,q);setTimeout(()=>{const b=document.querySelector('#cart .go-pay');if(b)b.click()},80)};
+</script>
+<style>
+#thanks{width:min(92vw,420px);max-height:90dvh;border:1px solid #e6d5a8;border-radius:26px;padding:30px 24px;background:#fffdf8;color:#1b231f;text-align:center;box-shadow:0 30px 80px #0005;margin:auto}
+#thanks[open]{animation:tyIn .45s cubic-bezier(.2,1.3,.4,1)}#thanks::backdrop{background:#17120899;backdrop-filter:blur(5px)}
+@keyframes tyIn{from{opacity:0;transform:scale(.85) translateY(30px)}}
+#thanks .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;display:grid;place-items:center;background:#0f4a36;color:#fff;font-size:38px}
+#thanks h2{font:600 1.6rem 'Playfair Display',serif;margin:0 0 6px}#thanks p{margin:6px 0;color:#6d766f;font-size:.92rem}
+#thanks .no{margin:16px 0;padding:14px;border:1.5px dashed #c6a15b;border-radius:16px;background:#fdf6e3}
+#thanks .no b{display:block;font-size:1.5rem;letter-spacing:.08em;color:#1b231f}
+#thanks ul{list-style:none;padding:0;margin:0 0 14px;text-align:left;font-size:.9rem}#thanks li{display:flex;justify-content:space-between;gap:12px;padding:7px 0;border-bottom:1px solid #eee5cf}
+#thanks li:last-child{font-weight:600;border:0}
+#thanks button,#thanks a{display:block;width:100%;box-sizing:border-box;margin-top:8px;padding:13px;border-radius:40px;border:1px solid #c6a15b;background:none;color:inherit;font:600 .9rem Inter,sans-serif;text-decoration:none;cursor:pointer}
+#thanks a{background:#0f4a36;border-color:#0f4a36;color:#fff}
+#thanks .no button{width:auto;margin:8px auto 0;padding:6px 18px;font-size:.75rem}
+@media(prefers-reduced-motion:reduce){#thanks[open]{animation:none}}
+</style>
+<dialog id="thanks" aria-labelledby="tyTitle"><div class="tick" aria-hidden="true">✓</div><h2 id="tyTitle">Thank you for your order!</h2><p class="who"></p>
+<div class="no"><small>Order number</small><b></b><button type="button" class="copy">Copy number</button></div>
+<ul></ul><p>Pay with cash on delivery. Please save your order number.</p>
+<a target="_blank" rel="noopener">Confirm on WhatsApp</a><a class="tr">Track your order</a><button type="button" class="done">Continue shopping</button></dialog>
+<script>
+function thankYou(id,name,lines){
+ const d=document.getElementById('thanks'),q=s=>d.querySelector(s),list=q('ul');
+ q('.who').textContent=name?name+', we have received your order.':'We have received your order.';
+ q('.no b').textContent=id;list.textContent='';let total=0;
+ const row=(a,b)=>{const li=document.createElement('li');for(const t of [a,b]){const s=document.createElement('span');s.textContent=t;li.append(s)}list.append(li)};
+ for(const l of lines){row(l.name+' × '+l.q,rm(l.price*l.q));total+=l.price*l.q}
+ row('Total',rm(total));
+ q('a').href='https://wa.me/60182053742?text='+encodeURIComponent('Hello, I placed order '+id+'. Please confirm.');
+ q('.tr').href='track.html?id='+encodeURIComponent(id);
+ const c=q('.copy');c.textContent='Copy number';
+ c.onclick=()=>navigator.clipboard.writeText(id).then(()=>c.textContent='Copied ✓',()=>c.textContent='Please copy it manually');
+ q('.done').onclick=()=>d.close();
+ d.onclose=()=>{document.getElementById('checkout').close();document.getElementById('sent').textContent=''};
+ d.showModal();
+}
+</script>
+<script>
+document.querySelectorAll('a').forEach(a=>{if(a.textContent.trim()==='Contact'){const t=a.cloneNode();t.href='track.html';t.textContent='Track Order';t.className='';a.after(t)}});
+{const m=document.getElementById('mlinks');if(m)m.insertAdjacentHTML('beforeend','<a href="track.html"><i class="fa-solid fa-truck"></i><span>Track Order</span></a>')}
 </script>
 </body>
 </html>
